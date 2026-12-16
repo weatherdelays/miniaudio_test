@@ -4,6 +4,8 @@
 #include <cmath>
 #include <iostream>
 
+const float PI = 3.14159265f;
+
 void audioCallback
 (
     ma_device* device,
@@ -14,25 +16,24 @@ void audioCallback
 {
     static float phase = 0.0f;
 
-    const float amplitude = 0.2f;
-    const float frequency = 440.0f;
+    const float amplitude = 0.1f;
+    const float frequency = 220.0f;
     const float sampleRate = 48000.0f;
 
-    const float phaseIncrement =
-    2.0f * 3.14159265f * frequency / sampleRate;
+    const float phaseIncrement = 2.0f * 3.14159265f * frequency / sampleRate;
 
     float* outputSamples = (float*)output;
 
     for (ma_uint32 i = 0; i < frameCount; i++)
     {
-        float sample = sinf(phase);
+        float sample = phase > PI ? 1.0f : -1.0f;
 
         outputSamples[i * 2] = sample * amplitude;
         outputSamples[i * 2 + 1] = sample * amplitude;
 
         phase += phaseIncrement;
 
-        if (phase >= 2.0f * 3.14159265f) { phase -= 2.0f * 3.14159265f; }
+        if (phase >= 2.0f * PI) { phase -= 2.0f * PI; }
     }
 }
 
@@ -58,7 +59,7 @@ int main()
         throw std::runtime_error("cound not start audio device");
     }
 
-    std::cout << "audio device started, playing sine wave..." << std::endl;
+    std::cout << "audio device started, playing square wave..." << std::endl;
 
     ma_sleep(3000);
 
