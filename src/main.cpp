@@ -1,6 +1,7 @@
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
 
+#include <cmath>
 #include <iostream>
 
 void audioCallback
@@ -11,11 +12,27 @@ void audioCallback
     ma_uint32 frameCount
 )
 {
+    static float phase = 0.0f;
+
+    const float amplitude = 0.2f;
+    const float frequency = 440.0f;
+    const float sampleRate = 48000.0f;
+
+    const float phaseIncrement =
+    2.0f * 3.14159265f * frequency / sampleRate;
+
     float* outputSamples = (float*)output;
 
     for (ma_uint32 i = 0; i < frameCount; i++)
     {
-        outputSamples[i] = 0.0f;
+        float sample = sinf(phase);
+
+        outputSamples[i * 2] = sample * amplitude;
+        outputSamples[i * 2 + 1] = sample * amplitude;
+
+        phase += phaseIncrement;
+
+        if (phase >= 2.0f * 3.14159265f) { phase -= 2.0f * 3.14159265f; }
     }
 }
 
@@ -41,9 +58,11 @@ int main()
         throw std::runtime_error("cound not start audio device");
     }
 
-    std::cout << "audio device started" << std::endl;
+    std::cout << "audio device started, playing sine wave..." << std::endl;
 
     ma_sleep(3000);
+
+    std::cout << "done!" << std::endl;
 
     ma_device_uninit(&device);
 }
