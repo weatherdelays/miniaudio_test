@@ -6,6 +6,9 @@
 
 const float PI = 3.14159265f;
 
+int selectedWave = 0;
+bool playSound = false;
+
 void audioCallback
 (
     ma_device* device,
@@ -24,16 +27,32 @@ void audioCallback
 
     float* outputSamples = (float*)output;
 
-    for (ma_uint32 i = 0; i < frameCount; i++)
+    if(playSound)
     {
-        float sample = phase > PI ? 1.0f : -1.0f;
+        for (ma_uint32 i = 0; i < frameCount; i++)
+        {   
+            float sample;
 
-        outputSamples[i * 2] = sample * amplitude;
-        outputSamples[i * 2 + 1] = sample * amplitude;
+            if(selectedWave == 0)
+            {
+                sample = sinf(phase);
+            }
+            else if(selectedWave == 1)
+            {
+                sample = phase > PI ? 1.0f : -1.0f;
+            }
+            else if(selectedWave == 2)
+            {
+                sample = phase / PI;
+            }
 
-        phase += phaseIncrement;
+            outputSamples[i * 2] = sample * amplitude;
+            outputSamples[i * 2 + 1] = sample * amplitude;
 
-        if (phase >= 2.0f * PI) { phase -= 2.0f * PI; }
+            phase += phaseIncrement;
+
+            if (phase >= 2.0f * PI) { phase -= 2.0f * PI; }
+        }
     }
 }
 
@@ -59,8 +78,31 @@ int main()
         throw std::runtime_error("cound not start audio device");
     }
 
-    std::cout << "audio device started, playing square wave..." << std::endl;
+    std::cout << "audio device started" << std::endl;
 
+    std::cout << "0 - sine"   << std::endl;
+    std::cout << "1 - square" << std::endl;
+    std::cout << "2 - saw"    << std::endl;
+
+    std::cout << "select a waveform: ";
+
+    bool inputValid = false;
+
+    while(!inputValid)
+    {
+        if(std::cin >> selectedWave && selectedWave <= 2 && selectedWave >= 0)
+        {
+            inputValid = true;
+            break;
+        }
+        else
+        {
+            std::cout << "invalid input, try again: ";
+        }
+
+    }
+
+    playSound = true;
     ma_sleep(3000);
 
     std::cout << "done!" << std::endl;
